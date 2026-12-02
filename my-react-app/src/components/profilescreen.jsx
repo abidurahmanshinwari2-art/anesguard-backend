@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar } from './sidebar';
-import { User, Mail, Phone, Building, Calendar, Lock, Edit2, Save, X, Camera, Trash2, Upload } from 'lucide-react';
+import { User, Mail, Phone, Calendar, Lock, Edit2, Save, X, Camera, Trash2, Upload } from 'lucide-react';
 import { getMe, updateMe, changePassword } from '../api/users';
 
 const ProfileScreen = ({ onNavigate }) => {
@@ -8,7 +8,6 @@ const ProfileScreen = ({ onNavigate }) => {
     fullName: '',
     email: '',
     phone: '',
-    department: '',
     employeeId: '',
     photoURL: '',
   });
@@ -32,7 +31,6 @@ const ProfileScreen = ({ onNavigate }) => {
         fullName: '',
         email: '',
         phone: '',
-        department: '',
         employeeId: '',
         photoURL: '',
       };
@@ -55,7 +53,7 @@ const ProfileScreen = ({ onNavigate }) => {
           fullName: me.fullName || '',
           email: me.email || '',
           phone: me.phone || '',
-          department: me.department || '',
+          role: me.role || userInfo.role || '',
           employeeId: me.employeeId || '',
           photoURL: me.photoURL || userInfo.photoURL || '',
         };
@@ -84,7 +82,6 @@ const ProfileScreen = ({ onNavigate }) => {
         fullName: editForm.fullName,
         email: editForm.email,
         phone: editForm.phone,
-        department: editForm.department,
         employeeId: editForm.employeeId,
         photoURL: editForm.photoURL,
       });
@@ -222,19 +219,6 @@ const ProfileScreen = ({ onNavigate }) => {
     alert('Profile picture removed successfully');
   };
 
-  const getDepartmentName = (deptKey) => {
-    const departments = {
-      cardiology: 'Cardiology',
-      neurology: 'Neurology',
-      pediatrics: 'Pediatrics',
-      orthopedics: 'Orthopedics',
-      radiology: 'Radiology',
-      emergency: 'Emergency Medicine',
-      surgery: 'Surgery',
-    };
-    return departments[deptKey] || deptKey || 'Not specified';
-  };
-
   const InfoRow = ({ icon: Icon, label, value }) => (
     <div style={{
       display: 'flex',
@@ -282,37 +266,6 @@ const ProfileScreen = ({ onNavigate }) => {
       </div>
       <div style={{ flex: 1 }}>
         <p style={{ margin: 0, fontSize: '12px', color: '#64748b', fontWeight: '500' }}>{label}</p>
-        {name === 'department' ? (
-          <select
-            name={name}
-            value={value}
-            onChange={handleEditChange}
-            style={{
-              width: '100%',
-              marginTop: '4px',
-              padding: '8px 12px',
-              border: '1.5px solid #d1d5db',
-              borderRadius: '8px',
-              fontSize: '14px',
-              fontWeight: '600',
-              color: '#1e293b',
-              backgroundColor: '#fff',
-              outline: 'none',
-              fontFamily: 'inherit',
-            }}
-            onFocus={e => e.target.style.borderColor = '#2563eb'}
-            onBlur={e => e.target.style.borderColor = '#d1d5db'}
-          >
-            <option value="">Select Department</option>
-            <option value="Cardiology">Cardiology</option>
-            <option value="Neurology">Neurology</option>
-            <option value="Pediatrics">Pediatrics</option>
-            <option value="Orthopedics">Orthopedics</option>
-            <option value="Radiology">Radiology</option>
-            <option value="Emergency Medicine">Emergency Medicine</option>
-            <option value="Surgery">Surgery</option>
-          </select>
-        ) : (
           <input
             type={type}
             name={name}
@@ -334,7 +287,6 @@ const ProfileScreen = ({ onNavigate }) => {
             onFocus={e => e.target.style.borderColor = '#2563eb'}
             onBlur={e => e.target.style.borderColor = '#d1d5db'}
           />
-        )}
       </div>
     </div>
   );
@@ -629,7 +581,7 @@ const ProfileScreen = ({ onNavigate }) => {
               {userData.fullName || 'User'}
             </h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>
-              {getDepartmentName(userData.department)}
+              {userData.role || userData.email}
             </p>
           </div>
 
@@ -639,7 +591,6 @@ const ProfileScreen = ({ onNavigate }) => {
                 <InfoRow icon={User} label="Full Name" value={userData.fullName} />
                 <InfoRow icon={Mail} label="Email Address" value={userData.email} />
                 <InfoRow icon={Phone} label="Phone Number" value={userData.phone} />
-                <InfoRow icon={Building} label="Department" value={getDepartmentName(userData.department)} />
                 <InfoRow icon={Calendar} label="Employee ID" value={userData.employeeId} />
 
                 <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
@@ -656,7 +607,6 @@ const ProfileScreen = ({ onNavigate }) => {
                 <EditInputRow icon={User} label="Full Name" name="fullName" value={editForm.fullName} placeholder="Enter full name" />
                 <EditInputRow icon={Mail} label="Email Address" name="email" value={editForm.email} type="email" placeholder="doctor@hospital.com" />
                 <EditInputRow icon={Phone} label="Phone Number" name="phone" value={editForm.phone} type="tel" placeholder="+1 234 567 8900" />
-                <EditInputRow icon={Building} label="Department" name="department" value={editForm.department} placeholder="Select department" />
                 <EditInputRow icon={Calendar} label="Employee ID" name="employeeId" value={editForm.employeeId} placeholder="EMP123456" />
                 
                 <div style={{
