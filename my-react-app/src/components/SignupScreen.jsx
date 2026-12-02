@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, UserRound, Lock, Mail, Phone, Stethoscope, IdCard } from 'lucide-react';
+import { Eye, EyeOff, UserRound, Lock, Mail, Phone, IdCard } from 'lucide-react';
 import { API_URL } from '../api/config';
 import AuthShell from './AuthShell';
 
@@ -8,7 +8,6 @@ const SignupScreen = ({ onSwitchToLogin }) => {
     fullName: '',
     email: '',
     phone: '',
-    department: '',
     employeeId: '',
     password: '',
     confirmPassword: ''
@@ -32,7 +31,6 @@ const SignupScreen = ({ onSwitchToLogin }) => {
     if (!formData.email.trim()) newErrors.email = 'Email is required';
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Please enter a valid email address';
     if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
-    if (!formData.department) newErrors.department = 'Please select a department';
     if (!formData.employeeId.trim()) newErrors.employeeId = 'Employee ID is required';
     if (!formData.password) newErrors.password = 'Password is required';
     else if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters';
@@ -62,7 +60,6 @@ const SignupScreen = ({ onSwitchToLogin }) => {
           email: formData.email,
           password: formData.password,
           phone: formData.phone,
-          department: formData.department,
           employeeId: formData.employeeId,
         }),
       });
@@ -163,35 +160,7 @@ const SignupScreen = ({ onSwitchToLogin }) => {
               {errors.phone && <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#ef4444' }}>{errors.phone}</p>}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Department</label>
-                <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: errors.department ? '#ef4444' : '#9ca3af' }}>
-                    <Stethoscope size={16} />
-                  </span>
-                  <select
-                    name="department"
-                    value={formData.department}
-                    onChange={handleChange}
-                    style={{ ...inputStyle('department'), appearance: 'auto', cursor: 'pointer', paddingLeft: '36px' }}
-                    onFocus={e => e.target.style.borderColor = errors.department ? '#ef4444' : '#2563eb'}
-                    onBlur={e => e.target.style.borderColor = errors.department ? '#ef4444' : '#d1d5db'}
-                  >
-                    <option value="">Select Department</option>
-                    <option value="Cardiology">Cardiology</option>
-                    <option value="Neurology">Neurology</option>
-                    <option value="Pediatrics">Pediatrics</option>
-                    <option value="Orthopedics">Orthopedics</option>
-                    <option value="Radiology">Radiology</option>
-                    <option value="Emergency Medicine">Emergency Medicine</option>
-                    <option value="Surgery">Surgery</option>
-                  </select>
-                </div>
-                {errors.department && <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#ef4444' }}>{errors.department}</p>}
-              </div>
-
-              <div>
+            <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Employee ID</label>
                 <div style={{ position: 'relative' }}>
                   <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: errors.employeeId ? '#ef4444' : '#9ca3af' }}>
@@ -209,7 +178,6 @@ const SignupScreen = ({ onSwitchToLogin }) => {
                   />
                 </div>
                 {errors.employeeId && <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#ef4444' }}>{errors.employeeId}</p>}
-              </div>
             </div>
 
             <div>
