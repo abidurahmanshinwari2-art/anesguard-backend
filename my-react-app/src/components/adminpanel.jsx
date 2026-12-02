@@ -21,7 +21,6 @@ const ShieldLogo = () => (
   </svg>
 );
 
-const DEPARTMENTS = ['Cardiology', 'Neurology', 'Pediatrics', 'Orthopedics', 'Radiology', 'Emergency Medicine', 'Surgery'];
 const ASSIGNABLE_ROLES = ['Administrator', 'Doctor', 'Nurse', 'Trainee', 'Viewer'];
 const PAGE_SIZE = 8;
 
@@ -190,7 +189,7 @@ const EnhancedUsersView = ({ users = [], onDelete, onToggle, onAdd, onEdit }) =>
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [toast, setToast] = useState('');
-  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Doctor', department: 'Cardiology' });
+  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Doctor' });
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 4000); };
 
@@ -227,7 +226,7 @@ const EnhancedUsersView = ({ users = [], onDelete, onToggle, onAdd, onEdit }) =>
       return;
     }
     await onAdd(newUser);
-    setNewUser({ name: '', email: '', role: 'Doctor', department: 'Cardiology' });
+    setNewUser({ name: '', email: '', role: 'Doctor' });
     setShowAddModal(false);
   };
 
@@ -261,13 +260,6 @@ const EnhancedUsersView = ({ users = [], onDelete, onToggle, onAdd, onEdit }) =>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '600', color: '#374151', marginBottom: '5px' }}>Role</label>
                 <select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value})} style={{ ...inputSt, width: '100%', appearance: 'auto' }}>
                   {ASSIGNABLE_ROLES.map(r => <option key={r}>{r}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '600', color: '#374151', marginBottom: '5px' }}>Department</label>
-                <select value={newUser.department} onChange={e => setNewUser({...newUser, department: e.target.value})} style={{ ...inputSt, width: '100%', appearance: 'auto' }}>
-                  <option value="">Select Department</option>
-                  {DEPARTMENTS.map((department) => <option key={department} value={department}>{department}</option>)}
                 </select>
               </div>
             </div>
@@ -338,7 +330,7 @@ const EnhancedUsersView = ({ users = [], onDelete, onToggle, onAdd, onEdit }) =>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ backgroundColor: '#f8fafc' }}>
-                {['Name', 'Email', 'Role', 'Department', 'Status', 'Last Login', 'Actions'].map(h => (
+                {['Name', 'Email', 'Role', 'Status', 'Last Login', 'Actions'].map(h => (
                   <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '11px', fontWeight: '700', color: '#475569', textTransform: 'uppercase', borderBottom: '1px solid #e5e7eb' }}>{h}</th>
                 ))}
               </tr>
@@ -351,7 +343,6 @@ const EnhancedUsersView = ({ users = [], onDelete, onToggle, onAdd, onEdit }) =>
                   <td style={{ padding: '10px 16px' }}>
                     <span style={{ padding: '3px 10px', borderRadius: '20px', backgroundColor: getRoleBg(user.role), color: getRoleColor(user.role), fontSize: '11px', fontWeight: '700' }}>{user.role}</span>
                   </td>
-                  <td style={{ padding: '10px 16px', fontSize: '13px', color: '#64748b' }}>{user.department}</td>
                   <td style={{ padding: '10px 16px' }}>
                     <span style={{ padding: '3px 10px', borderRadius: '20px', backgroundColor: user.status === 'Active' ? '#f0fdf4' : '#fef2f2', color: user.status === 'Active' ? '#16a34a' : '#dc2626', fontSize: '11px', fontWeight: '700' }}>{user.status}</span>
                   </td>
@@ -1309,7 +1300,6 @@ const mapRealUser = (u) => {
     name: u.fullName || u.displayName || u.email,
     email: u.email,
     role: display.label,
-    department: u.department || '—',
     roleColor: display.color,
     roleBg: display.bg,
     status: u.status || 'Active',
@@ -1326,7 +1316,7 @@ const AdminPanel = ({ onNavigate }) => {
   const [statusFilter, setStatusFilter] = useState('Status');
   const [users, setUsers] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Doctor', department: 'Cardiology' });
+  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Doctor' });
   const [editingUser, setEditingUser] = useState(null);
   const [settingsTab, setSettingsTab] = useState('general');
   const [reportRisk, setReportRisk] = useState('all');
@@ -1451,11 +1441,10 @@ const AdminPanel = ({ onNavigate }) => {
         fullName: payload.name,
         email: payload.email,
         role: payload.role,
-        department: payload.department || 'Cardiology',
       });
       setUsers((current) => [mapRealUser(created.user), ...current]);
       setShowAddModal(false);
-      setNewUser({ name: '', email: '', role: 'Doctor', department: 'Cardiology' });
+      setNewUser({ name: '', email: '', role: 'Doctor' });
       loadOverview();
       showToast(`User created. Temporary password: ${created.temporaryPassword}`);
     } catch (err) {
@@ -1472,7 +1461,6 @@ const AdminPanel = ({ onNavigate }) => {
       const result = await updateUserRequest(editingUser.id, {
         fullName: editingUser.name.trim(),
         role: editingUser.role,
-        department: editingUser.department,
       });
       setUsers((list) => list.map((user) => String(user.id) === String(editingUser.id) ? mapRealUser(result.user) : user));
       setEditingUser(null);
@@ -1527,7 +1515,7 @@ const AdminPanel = ({ onNavigate }) => {
   const renderContent = () => {
     switch(activeNav) {
       case 'Users':
-        return <EnhancedUsersView users={users} onDelete={deleteUser} onToggle={toggleUser} onAdd={addUser} onEdit={(user) => setEditingUser({ ...user, department: user.department === '—' ? 'Cardiology' : user.department })} />;
+        return <EnhancedUsersView users={users} onDelete={deleteUser} onToggle={toggleUser} onAdd={addUser} onEdit={(user) => setEditingUser(user)} />;
       case 'Roles & Permissions':
         return <RolesPermissionsView users={users} />;
       case 'Access Control':
@@ -1547,7 +1535,7 @@ const AdminPanel = ({ onNavigate }) => {
             roleFilter={roleFilter} setRoleFilter={setRoleFilter}
             statusFilter={statusFilter} setStatusFilter={setStatusFilter}
             deleteUser={deleteUser} toggleUser={toggleUser}
-            onEditUser={(user) => setEditingUser({ ...user, department: user.department === '—' ? 'Cardiology' : user.department })}
+            onEditUser={(user) => setEditingUser(user)}
             inputSt={inputSt}
             statCards={statCards} recentActivity={recentActivity}
             loadingOverview={loadingOverview} loadingActivity={loadingActivity}
@@ -1686,12 +1674,6 @@ const AdminPanel = ({ onNavigate }) => {
                       {(sessionUser.role === 'Super Admin' ? ['Super Admin', ...ASSIGNABLE_ROLES] : ASSIGNABLE_ROLES).map(r => <option key={r}>{r}</option>)}
                     </select>
                   </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '600', color: '#374151', marginBottom: '5px' }}>Department</label>
-                    <select value={editingUser.department} onChange={e => setEditingUser(p => ({ ...p, department: e.target.value }))} style={{ ...inputSt, width: '100%', appearance: 'auto' }}>
-                      {DEPARTMENTS.map((department) => <option key={department}>{department}</option>)}
-                    </select>
-                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                   <button onClick={() => setEditingUser(null)} style={{ padding: '9px 20px', borderRadius: '8px', border: '1.5px solid #d1d5db', background: '#fff', fontSize: '13.5px', fontWeight: '600', color: '#374151', cursor: 'pointer' }}>Cancel</button>
@@ -1718,12 +1700,6 @@ const AdminPanel = ({ onNavigate }) => {
                     <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '600', color: '#374151', marginBottom: '5px' }}>Role</label>
                     <select value={newUser.role} onChange={e => setNewUser(p=>({...p,role:e.target.value}))} style={{ ...inputSt, width: '100%', appearance: 'auto' }}>
                       {ASSIGNABLE_ROLES.map(r=><option key={r}>{r}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '600', color: '#374151', marginBottom: '5px' }}>Department</label>
-                    <select value={newUser.department} onChange={e => setNewUser(p=>({...p,department:e.target.value}))} style={{ ...inputSt, width: '100%', appearance: 'auto' }}>
-                      {DEPARTMENTS.map((department) => <option key={department}>{department}</option>)}
                     </select>
                   </div>
                 </div>

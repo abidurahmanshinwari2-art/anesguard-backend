@@ -42,7 +42,6 @@ const publicUser = (user) => ({
   role: user.role,
   status: user.status,
   phone: user.phone || '',
-  department: user.department || '',
   employeeId: user.employeeId || '',
   lastLogin: user.lastLogin || null,
   photoURL: user.photoURL || '',

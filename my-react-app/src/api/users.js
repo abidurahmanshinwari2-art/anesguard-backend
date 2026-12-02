@@ -10,7 +10,7 @@ export const syncUser = async (extra = {}) => {
 };
 
 // Used by ProfileScreen.jsx to load the current user's saved profile fields
-// (displayName, phone, department, employeeId, photoURL).
+// (displayName, phone, employeeId, photoURL).
 export const getMe = async () => {
   const { data } = await axiosClient.get('/users/me');
   return data;
