@@ -248,7 +248,7 @@ const CaseForm = ({ form, errors = {}, onChange, onToggle }) => {
       <div style={sectionStyle}>
         <p style={{ fontSize: '14px', fontWeight: '700', color: '#1e293b', margin: '0 0 14px' }}>Planned surgery</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr', gap: '14px' }}>
-          {select('surgeryType', 'Surgery type', SURGERIES.map((item) => ({ value: item.id, label: `${item.name} — ${item.risk} risk` })), true)}
+          {select('surgeryType', 'Surgery type', SURGERIES.map((item) => ({ value: item.id, label: item.name })), true)}
           {select('urgency', 'Urgency', [
             { value: 'Elective', label: 'Elective' },
             { value: 'Urgent', label: 'Urgent' },
